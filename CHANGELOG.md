@@ -7,6 +7,19 @@ still in 0.x.
 
 ## [Unreleased]
 
+### Fixed
+- **The Sonar leg no longer reports a false "hotspot fetch FAILED" on
+  SonarQube 26.12.** `consort-scan.sh` asked `api/hotspots/search` for
+  `projectKey=`; 26.12 dropped that alias and answers 400 ("A value must be
+  provided for either parameter 'project' or parameter 'hotspots'"), so every
+  scan logged the hotspot fetch as failed and dropped any hotspots. The query
+  now sends `project=`, which 26.8 also accepts (verified against both). On
+  26.x the practical loss was small: no rule carries the `SECURITY_HOTSPOT`
+  type there any more, and the former hotspot rules arrive as vulnerability
+  issues through `api/issues/search`. A hotspot fetch that really fails is
+  still reported. `scripts/consort-scan.test.sh` (stub server, fake
+  `sonar-scanner`) pins both cases; it is the first test of the scan script.
+
 ## [0.13.2] — 2026-11-24
 
 ### Fixed

@@ -94,7 +94,7 @@ else
       # A failed fetch is a failed leg, never an empty-but-"clean" result.
       if scurl "$SONAR_HOST/api/issues/search?componentKeys=$PROJECT_KEY&resolved=false&ps=500" \
            > "$TMP/sonar-issues.json"; then
-        if ! scurl "$SONAR_HOST/api/hotspots/search?projectKey=$PROJECT_KEY&status=TO_REVIEW&ps=500" \
+        if ! scurl "$SONAR_HOST/api/hotspots/search?project=$PROJECT_KEY&status=TO_REVIEW&ps=500" \
              > "$TMP/sonar-hotspots.json"; then
           echo "consort-scan: Sonar hotspot fetch FAILED — hotspot findings MISSING (issues still included)" >&2
           echo '{"hotspots":[]}' > "$TMP/sonar-hotspots.json"
