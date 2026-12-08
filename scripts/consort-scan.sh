@@ -94,8 +94,13 @@ else
       # A failed fetch is a failed leg, never an empty-but-"clean" result.
       if scurl "$SONAR_HOST/api/issues/search?componentKeys=$PROJECT_KEY&resolved=false&ps=500" \
            > "$TMP/sonar-issues.json"; then
+        # The hotspots API renamed its parameter: 26.12 rejects `projectKey`
+        # with 400, 9.9 LTA rejects `project` with 400, 26.8 takes both. Ask
+        # with the current name, fall back to the old one.
         if ! scurl "$SONAR_HOST/api/hotspots/search?project=$PROJECT_KEY&status=TO_REVIEW&ps=500" \
-             > "$TMP/sonar-hotspots.json"; then
+               > "$TMP/sonar-hotspots.json" \
+           && ! scurl "$SONAR_HOST/api/hotspots/search?projectKey=$PROJECT_KEY&status=TO_REVIEW&ps=500" \
+               > "$TMP/sonar-hotspots.json"; then
           echo "consort-scan: Sonar hotspot fetch FAILED — hotspot findings MISSING (issues still included)" >&2
           echo '{"hotspots":[]}' > "$TMP/sonar-hotspots.json"
         fi
